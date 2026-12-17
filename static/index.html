@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auditoría de Metadatos OJS</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-title">
+      <div class="brand-badge">OJS</div>
+      <div>
+        <h1>Auditoría de Metadatos</h1>
+        <p class="subtitle">
+          Revista: <strong id="journalLabel">—</strong> ·
+          Última actualización: <span id="lastUpdated">Cargando...</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <label class="refresh-control" for="refreshInterval">
+        <span>Auto-actualizar:</span>
+        <select id="refreshInterval">
+          <option value="0">Manual</option>
+          <option value="15000">Cada 15 s</option>
+          <option value="30000" selected>Cada 30 s</option>
+          <option value="60000">Cada 60 s</option>
+        </select>
+      </label>
+      <button id="refreshBtn" class="btn btn-primary" type="button">Actualizar ahora</button>
+      <button id="exportCsvBtn" class="btn btn-secondary" type="button">Exportar CSV</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="errorBanner" class="alert alert-error hidden" role="alert"></div>
+
+    <section class="kpi-grid" aria-label="Resumen general">
+      <article class="kpi-card">
+        <span class="kpi-label">Artículos auditados</span>
+        <strong id="kpiTotalArticles" class="kpi-value">0</strong>
+        <span id="kpiArticlesSub" class="kpi-sub">0 con faltantes</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Autores auditados</span>
+        <strong id="kpiTotalAuthors" class="kpi-value">0</strong>
+        <span id="kpiAuthorsSub" class="kpi-sub">0 con faltantes</span>
+      </article>
+      <article class="kpi-card kpi-warn">
+        <span class="kpi-label">Sin ORCID</span>
+        <strong id="kpiMissingOrcid" class="kpi-value">0</strong>
+        <span class="kpi-sub">autores</span>
+      </article>
+      <article class="kpi-card kpi-warn">
+        <span class="kpi-label">Sin Institución</span>
+        <strong id="kpiMissingAffiliation" class="kpi-value">0</strong>
+        <span class="kpi-sub">autores</span>
+      </article>
+      <article class="kpi-card kpi-warn">
+        <span class="kpi-label">Sin Nombre / Apellido / Correo</span>
+        <strong id="kpiMissingIdentity" class="kpi-value">0</strong>
+        <span class="kpi-sub">campos faltantes</span>
+      </article>
+      <article class="kpi-card kpi-warn">
+        <span class="kpi-label">Sin Palabras clave</span>
+        <strong id="kpiMissingKeywords" class="kpi-value">0</strong>
+        <span class="kpi-sub">artículos</span>
+      </article>
+    </section>
+
+    <section class="charts-grid" aria-label="Gráficas de metadatos">
+      <article class="panel chart-panel">
+        <div class="panel-header">
+          <h2>Metadatos faltantes por campo</h2>
+          <span class="hint">Haz clic en una barra para filtrar</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="missingFieldsChart"></canvas>
+        </div>
+      </article>
+      <article class="panel chart-panel">
+        <div class="panel-header">
+          <h2>Estado de completitud (Artículos)</h2>
+          <span id="completionPercent" class="hint">—</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="completionChart"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel controls-panel">
+      <div class="view-tabs" role="tablist">
+        <button id="tabArticles" class="tab-btn active" type="button" data-view="articles">
+          Por Artículo y Autores (<span id="countArticlesTab">0</span>)
+        </button>
+        <button id="tabAuthors" class="tab-btn" type="button" data-view="authors">
+          Autores con faltantes (<span id="countAuthorsTab">0</span>)
+        </button>
+      </div>
+
+      <div class="filters-row">
+        <div id="filterChips" class="filter-chips" role="group" aria-label="Filtros por metadato">
+          <button type="button" class="chip active" data-filter="all">Todos</button>
+          <button type="button" class="chip" data-filter="incomplete">Solo con faltantes</button>
+          <button type="button" class="chip" data-filter="missing_orcid">Falta ORCID</button>
+          <button type="button" class="chip" data-filter="missing_affiliation">Falta Institución</button>
+          <button type="button" class="chip" data-filter="missing_family_name">Falta Apellido</button>
+          <button type="button" class="chip" data-filter="missing_given_name">Falta Nombre</button>
+          <button type="button" class="chip" data-filter="missing_email">Falta Correo</button>
+          <button type="button" class="chip" data-filter="missing_keywords">Falta Palabras clave</button>
+          <button type="button" class="chip" data-filter="complete">Completos (100%)</button>
+        </div>
+
+        <input
+          id="searchInput"
+          class="search-input"
+          type="search"
+          placeholder="Buscar por ID, título, autor o correo..."
+          aria-label="Buscar"
+        >
+      </div>
+    </section>
+
+    <section id="articlesView" class="results-section"></section>
+    <section id="authorsView" class="results-section hidden"></section>
+  </main>
+</body>
+</html>
